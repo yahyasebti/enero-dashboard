@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Enero – NGO Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        font-family: Arial, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+        margin: 0;
+      }
+
+      header {
+        padding: 16px 24px;
+        border-bottom: 1px solid #1f2937;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .header-title {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .header-user {
+        text-align: right;
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .header-user-org {
+        font-weight: 600;
+        color: #e5e7eb;
+      }
+
+      .container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: auto;
+      }
+
+      .kpis {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: #111827;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #1f2937;
+      }
+      .kpi-card {
+        width: 100%;
+        max-width: 260px;
+      }
+      .card-title {
+        color: #9ca3af;
+        font-size: 14px;
+      }
+      .card-value {
+        font-size: 26px;
+        font-weight: bold;
+        margin-top: 4px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.2fr);
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .left,
+      .right {
+        width: 100%;
+      }
+
+      table {
+        width: 100%;
+        margin-top: 10px;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 8px;
+        border-bottom: 1px solid #1f2937;
+      }
+      th {
+        color: #9ca3af;
+        text-align: left;
+        font-weight: 500;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+      }
+      .green {
+        background: #22c55e;
+      }
+      .yellow {
+        background: #eab308;
+      }
+      .red {
+        background: #ef4444;
+      }
+
+      .ai-box h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+      }
+
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        margin-bottom: 4px;
+        gap: 10px;
+      }
+
+      .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .filter-button {
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid #1f2937;
+        background: #020617;
+        color: #e5e7eb;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .filter-button.active {
+        border-color: #2563eb;
+        background: #1d4ed8;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .toolbar button {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: none;
+        background: #1f2937;
+        color: #e5e7eb;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .toolbar button:hover {
+        background: #374151;
+      }
+
+      select {
+        background: #020617;
+        color: #e5e7eb;
+        border: 1px solid #1f2937;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .selected-row {
+        background: rgba(37, 99, 235, 0.25);
+      }
+
+      .detail-card h3 {
+        margin-top: 0;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 6px;
+      }
+      .badge-red {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fecaca;
+        border: 1px solid #ef4444;
+      }
+      .badge-yellow {
+        background: rgba(234, 179, 8, 0.2);
+        color: #facc15;
+        border: 1px solid #eab308;
+      }
+      .badge-green {
+        background: rgba(34, 197, 94, 0.2);
+        color: #bbf7d0;
+        border: 1px solid #22c55e;
+      }
+
+      #syncButton {
+        margin-top: 5px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: none;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      #syncButton:hover {
+        background: #1d4ed8;
+      }
+      #syncStatus {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #9ca3af;
+      }
+
+      .location-line {
+        font-size: 12px;
+        color: #9ca3af;
+        margin-bottom: 6px;
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .header-user {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="header-title">Enero – NGO Energy Monitoring Dashboard</div>
+      <div class="header-user">
+        <div class="header-user-org">Logged in: BrightEnergy NGO</div>
+        <div>User ID: <b>field_worker_23</b></div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- KPI cards -->
+      <div class="kpis">
+        <div class="card kpi-card">
+          <div class="card-title">Total households in view</div>
+          <div class="card-value" id="kpi-homes">–</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="card-title">High-risk homes (red)</div>
+          <div class="card-value" id="kpi-high-risk">–</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="card-title">Avg daily usage per home</div>
+          <div class="card-value"><span id="kpi-avg">–</span> kWh</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="card-title">Estimated savings vs last month</div>
+          <div class="card-value" id="kpi-savings">–%</div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <!-- LEFT SIDE -->
+        <div class="left">
+          <div class="card" style="margin-bottom: 12px">
+            <div class="card-title" style="margin-bottom: 4px">
+              Daily total load – last 7 days (filtered view)
+            </div>
+            <canvas id="usageChart" height="115"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="filter-row">
+              <div class="card-title">Households</div>
+              <div class="toolbar">
+                <button id="downloadCsv">Download CSV</button>
+              </div>
+            </div>
+
+            <!-- Region filters -->
+            <div class="filter-row">
+              <div class="toolbar">
+                <label class="card-title" style="margin-right: 4px"
+                  >Region:</label
+                >
+                <select id="filter-country">
+                  <option value="all">All countries</option>
+                </select>
+                <select id="filter-city">
+                  <option value="all">All cities</option>
+                </select>
+                <select id="filter-community">
+                  <option value="all">All communities</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Risk filters -->
+            <div class="filter-row">
+              <div class="filter-buttons">
+                <button class="filter-button active" data-filter="all">
+                  All risk levels
+                </button>
+                <button class="filter-button" data-filter="red">
+                  High risk
+                </button>
+                <button class="filter-button" data-filter="yellow">
+                  Medium
+                </button>
+                <button class="filter-button" data-filter="green">Low</button>
+              </div>
+            </div>
+
+            <table id="house-table">
+              <thead>
+                <tr>
+                  <th>House ID</th>
+                  <th>Status</th>
+                  <th>Red alerts (7d)</th>
+                  <th>Last visit</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="right">
+          <div class="card ai-box">
+            <h3>AI Insights</h3>
+            <div id="ai-text">Loading insights...</div>
+
+            <hr style="border-color: #1f2937; margin: 10px 0" />
+
+            <button id="syncButton">Simulate NFC Sync</button>
+            <div id="syncStatus"></div>
+          </div>
+
+          <div
+            class="card detail-card"
+            id="house-detail"
+            style="margin-top: 12px"
+          >
+            <h3 id="detail-title">Select a house</h3>
+            <div class="location-line" id="detail-location">–</div>
+            <p>
+              <span class="badge" id="detail-risk-badge">–</span>
+              <span id="detail-status-text"></span>
+            </p>
+            <p>
+              <b>Red alerts (last 7 days):</b> <span id="detail-alerts">–</span>
+            </p>
+            <p><b>Last NGO visit:</b> <span id="detail-visit">–</span></p>
+            <p><b>Risk score:</b> <span id="detail-risk-score">–</span>/100</p>
+            <p>
+              <b>Notes:</b>
+              <span id="detail-notes">Click a house to see details.</span>
+            </p>
+
+            <div style="margin-top: 10px">
+              <div class="card-title" style="margin-bottom: 4px">
+                Alert pattern (7 days)
+              </div>
+              <canvas id="detailChart" height="80"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.onload = function () {
+        // ==== DATA ===========================================================
+        // Houses spread across countries / cities / communities
+        const houses = [
+          {
+            id: "TR-IST-FAT-01",
+            country: "Türkiye",
+            city: "Istanbul",
+            neighborhood: "Fatih",
+            status: "green",
+            redAlerts: 0,
+            avgUsage: 6.2,
+            lastVisit: "11 Mar 2026",
+          },
+          {
+            id: "TR-IST-FAT-02",
+            country: "Türkiye",
+            city: "Istanbul",
+            neighborhood: "Fatih",
+            status: "red",
+            redAlerts: 6,
+            avgUsage: 8.5,
+            lastVisit: "09 Mar 2026",
+          },
+          {
+            id: "TR-IST-ESN-01",
+            country: "Türkiye",
+            city: "Istanbul",
+            neighborhood: "Esenler",
+            status: "yellow",
+            redAlerts: 2,
+            avgUsage: 7.1,
+            lastVisit: "08 Mar 2026",
+          },
+          {
+            id: "TR-ANK-CNK-01",
+            country: "Türkiye",
+            city: "Ankara",
+            neighborhood: "Çankaya",
+            status: "green",
+            redAlerts: 1,
+            avgUsage: 5.9,
+            lastVisit: "10 Mar 2026",
+          },
+          {
+            id: "KE-NBI-KIB-01",
+            country: "Kenya",
+            city: "Nairobi",
+            neighborhood: "Kibera",
+            status: "red",
+            redAlerts: 5,
+            avgUsage: 9.3,
+            lastVisit: "07 Mar 2026",
+          },
+          {
+            id: "KE-NBI-KIB-02",
+            country: "Kenya",
+            city: "Nairobi",
+            neighborhood: "Kibera",
+            status: "yellow",
+            redAlerts: 3,
+            avgUsage: 8.1,
+            lastVisit: "06 Mar 2026",
+          },
+          {
+            id: "IN-MUM-DHR-01",
+            country: "India",
+            city: "Mumbai",
+            neighborhood: "Dharavi",
+            status: "red",
+            redAlerts: 7,
+            avgUsage: 9.8,
+            lastVisit: "05 Mar 2026",
+          },
+          {
+            id: "IN-MUM-DHR-02",
+            country: "India",
+            city: "Mumbai",
+            neighborhood: "Dharavi",
+            status: "green",
+            redAlerts: 1,
+            avgUsage: 6.7,
+            lastVisit: "09 Mar 2026",
+          },
+        ];
+
+        const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+        // Give each house a fake 7-day load & alert history
+        houses.forEach((h) => {
+          const base = h.avgUsage;
+          h.dailyLoad = Array.from({ length: 7 }, () =>
+            Math.max(2, +(base + (Math.random() * 2 - 1)).toFixed(1))
+          );
+          const baseAlerts = h.redAlerts;
+          h.alertHistory = Array.from({ length: 7 }, () =>
+            Math.max(0, baseAlerts + Math.floor(Math.random() * 3) - 2)
+          );
+        });
+
+        // ==== FILTER STATE ===================================================
+        let currentCountry = "all";
+        let currentCity = "all";
+        let currentCommunity = "all";
+        let currentRiskFilter = "all";
+        let selectedHouseId = null;
+
+        const kpiHomesEl = document.getElementById("kpi-homes");
+        const kpiHighRiskEl = document.getElementById("kpi-high-risk");
+        const kpiAvgEl = document.getElementById("kpi-avg");
+        const kpiSavingsEl = document.getElementById("kpi-savings");
+
+        const countrySelect = document.getElementById("filter-country");
+        const citySelect = document.getElementById("filter-city");
+        const communitySelect = document.getElementById("filter-community");
+
+        const tbody = document.querySelector("#house-table tbody");
+        const filterButtons = document.querySelectorAll(".filter-button");
+
+        let usageChart = null;
+        let detailChart = null;
+
+        // ==== HELPERS ========================================================
+        function getRiskScore(h) {
+          let multiplier = 3;
+          if (h.status === "yellow") multiplier = 8;
+          if (h.status === "red") multiplier = 15;
+          return Math.min(100, Math.round(h.redAlerts * multiplier));
+        }
+
+        function formatStatus(status) {
+          if (status === "red") return "High";
+          if (status === "yellow") return "Medium";
+          return "Low";
+        }
+
+        function passesRegionFilter(h) {
+          if (currentCountry !== "all" && h.country !== currentCountry)
+            return false;
+          if (currentCity !== "all" && h.city !== currentCity) return false;
+          if (currentCommunity !== "all" && h.neighborhood !== currentCommunity)
+            return false;
+          return true;
+        }
+
+        function passesRiskFilter(h) {
+          if (currentRiskFilter === "all") return true;
+          return h.status === currentRiskFilter;
+        }
+
+        function getFilteredHouses() {
+          return houses.filter(
+            (h) => passesRegionFilter(h) && passesRiskFilter(h)
+          );
+        }
+
+        function computeAggregatedLoad(filtered) {
+          const sum = new Array(7).fill(0);
+          if (filtered.length === 0) return sum;
+          filtered.forEach((h) => {
+            h.dailyLoad.forEach((v, i) => {
+              sum[i] += v;
+            });
+          });
+          return sum.map((v) => +v.toFixed(1));
+        }
+
+        function populateCountryOptions() {
+          const countries = Array.from(
+            new Set(houses.map((h) => h.country))
+          ).sort();
+          countrySelect.innerHTML = `<option value="all">All countries</option>`;
+          countries.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c;
+            opt.textContent = c;
+            countrySelect.appendChild(opt);
+          });
+        }
+
+        function populateCityOptions() {
+          const subset = houses.filter((h) =>
+            currentCountry === "all" ? true : h.country === currentCountry
+          );
+          const cities = Array.from(new Set(subset.map((h) => h.city))).sort();
+          citySelect.innerHTML = `<option value="all">All cities</option>`;
+          cities.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c;
+            opt.textContent = c;
+            citySelect.appendChild(opt);
+          });
+        }
+
+        function populateCommunityOptions() {
+          const subset = houses.filter((h) => {
+            if (currentCountry !== "all" && h.country !== currentCountry)
+              return false;
+            if (currentCity !== "all" && h.city !== currentCity) return false;
+            return true;
+          });
+          const communities = Array.from(
+            new Set(subset.map((h) => h.neighborhood))
+          ).sort();
+          communitySelect.innerHTML = `<option value="all">All communities</option>`;
+          communities.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c;
+            opt.textContent = c;
+            communitySelect.appendChild(opt);
+          });
+        }
+
+        // ==== DETAIL PANEL ===================================================
+        function showHouseDetail(h) {
+          if (!h) return;
+
+          const titleEl = document.getElementById("detail-title");
+          const locEl = document.getElementById("detail-location");
+          const statusTextEl = document.getElementById("detail-status-text");
+          const alertsEl = document.getElementById("detail-alerts");
+          const visitEl = document.getElementById("detail-visit");
+          const notesEl = document.getElementById("detail-notes");
+          const riskScoreEl = document.getElementById("detail-risk-score");
+          const badgeEl = document.getElementById("detail-risk-badge");
+
+          titleEl.textContent = `House ${h.id} – Detail`;
+          locEl.textContent = `${h.neighborhood}, ${h.city}, ${h.country}`;
+
+          const riskLevelText = formatStatus(h.status);
+          statusTextEl.textContent = `Risk level: ${riskLevelText}`;
+          alertsEl.textContent = h.redAlerts;
+          visitEl.textContent = h.lastVisit;
+
+          const riskScore = getRiskScore(h);
+          riskScoreEl.textContent = riskScore;
+
+          badgeEl.className = "badge";
+          if (h.status === "red") badgeEl.classList.add("badge-red");
+          else if (h.status === "yellow") badgeEl.classList.add("badge-yellow");
+          else badgeEl.classList.add("badge-green");
+          badgeEl.textContent = riskLevelText.toUpperCase();
+
+          let notes = "";
+          if (h.status === "red") {
+            notes =
+              "High risk. Most alerts in the evening. Recommend urgent visit and advice on cooking/heating habits.";
+          } else if (h.status === "yellow") {
+            notes =
+              "Medium risk. Some evening peaks. Recommend follow-up visit and basic energy awareness training.";
+          } else {
+            notes =
+              "Normal usage. No immediate action required, but include in routine monitoring.";
+          }
+          notesEl.textContent = notes;
+
+          // Small alert pattern chart
+          const ctx = document.getElementById("detailChart").getContext("2d");
+          if (detailChart) detailChart.destroy();
+          detailChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: days,
+              datasets: [
+                {
+                  label: "Red alerts",
+                  data: h.alertHistory,
+                  backgroundColor: "#ef4444",
+                },
+              ],
+            },
+            options: {
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: "#9ca3af" }, grid: { display: false } },
+                y: { ticks: { color: "#9ca3af" }, grid: { color: "#1f2937" } },
+              },
+            },
+          });
+        }
+
+        // ==== KPIs + CHART + TABLE RENDERING ================================
+        function updateKpisAndChart(filtered) {
+          const totalHomes = filtered.length;
+          const highRisk = filtered.filter((h) => h.status === "red").length;
+          const avgUsage =
+            totalHomes === 0
+              ? 0
+              : (
+                  filtered.reduce((sum, h) => sum + h.avgUsage, 0) / totalHomes
+                ).toFixed(1);
+
+          kpiHomesEl.textContent = totalHomes;
+          kpiHighRiskEl.textContent = highRisk;
+          kpiAvgEl.textContent = avgUsage;
+          kpiSavingsEl.textContent = "14";
+
+          const aggLoad = computeAggregatedLoad(filtered);
+          const ctx = document.getElementById("usageChart").getContext("2d");
+
+          if (!usageChart) {
+            usageChart = new Chart(ctx, {
+              type: "line",
+              data: {
+                labels: days,
+                datasets: [
+                  {
+                    label: "Total Load (kWh)",
+                    data: aggLoad,
+                    borderColor: "white",
+                    tension: 0.3,
+                    pointRadius: 3,
+                  },
+                ],
+              },
+              options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                  x: { ticks: { color: "#9ca3af" }, grid: { display: false } },
+                  y: {
+                    ticks: { color: "#9ca3af" },
+                    grid: { color: "#1f2937" },
+                  },
+                },
+              },
+            });
+          } else {
+            usageChart.data.datasets[0].data = aggLoad;
+            usageChart.update();
+          }
+        }
+
+        function renderTableAndDetail() {
+          const filtered = getFilteredHouses();
+          tbody.innerHTML = "";
+
+          let houseToShow = null;
+
+          filtered.forEach((h) => {
+            const tr = document.createElement("tr");
+            tr.style.cursor = "pointer";
+
+            tr.innerHTML = `
+        <td>${h.id}</td>
+        <td><span class="status-dot ${h.status}"></span>${h.status}</td>
+        <td>${h.redAlerts}</td>
+        <td>${h.lastVisit}</td>
+      `;
+
+            if (h.id === selectedHouseId) {
+              tr.classList.add("selected-row");
+              houseToShow = h;
+            }
+
+            tr.addEventListener("click", () => {
+              selectedHouseId = h.id;
+              renderTableAndDetail(); // re-render to update highlight + detail
+            });
+
+            tbody.appendChild(tr);
+          });
+
+          if (!houseToShow && filtered.length > 0) {
+            houseToShow = filtered[0];
+            selectedHouseId = houseToShow.id;
+            // highlight first row
+            tbody.firstChild.classList.add("selected-row");
+          }
+
+          if (filtered.length === 0) {
+            selectedHouseId = null;
+            showHouseDetail(null);
+            document.getElementById("detail-title").textContent =
+              "No houses in view";
+            document.getElementById("detail-location").textContent =
+              "Adjust filters to see data.";
+            document.getElementById("detail-status-text").textContent = "";
+            document.getElementById("detail-alerts").textContent = "–";
+            document.getElementById("detail-visit").textContent = "–";
+            document.getElementById("detail-risk-score").textContent = "–";
+            document.getElementById("detail-notes").textContent =
+              "No data available for the current selection.";
+            const ctx = document.getElementById("detailChart").getContext("2d");
+            if (detailChart) {
+              detailChart.destroy();
+              detailChart = null;
+            }
+          } else {
+            showHouseDetail(houseToShow);
+          }
+
+          updateKpisAndChart(filtered);
+          updateAiInsights(filtered);
+        }
+
+        // ==== AI INSIGHTS ====================================================
+        function updateAiInsights(filtered) {
+          const aiBox = document.getElementById("ai-text");
+
+          if (filtered.length === 0) {
+            aiBox.innerHTML =
+              "No data in current view. Try widening region or risk filters.";
+            return;
+          }
+
+          const highRiskHomes = filtered.filter((h) => h.status === "red");
+          const mediumRiskHomes = filtered.filter((h) => h.status === "yellow");
+
+          const totalHomes = filtered.length;
+          const redCount = highRiskHomes.length;
+          const yellowCount = mediumRiskHomes.length;
+
+          let keyExamples = highRiskHomes
+            .slice(0, 2)
+            .map((h) => h.id)
+            .join(", ");
+          if (!keyExamples && yellowCount > 0) {
+            keyExamples = mediumRiskHomes
+              .slice(0, 2)
+              .map((h) => h.id)
+              .join(", ");
+          }
+
+          aiBox.innerHTML = `
+      • Monitoring <b>${totalHomes}</b> homes in the current view.<br>
+      • <b>${redCount}</b> high-risk and <b>${yellowCount}</b> medium-risk households identified.<br>
+      ${
+        keyExamples
+          ? `• Prioritize follow-up visits for: <b>${keyExamples}</b>.<br>`
+          : ""
+      }
+      • Evening usage continues to be the most critical period in several communities.
+    `;
+        }
+
+        // ==== INITIALISE REGION FILTERS =====================================
+        populateCountryOptions();
+        populateCityOptions();
+        populateCommunityOptions();
+
+        countrySelect.addEventListener("change", () => {
+          currentCountry = countrySelect.value;
+          currentCity = "all";
+          currentCommunity = "all";
+          populateCityOptions();
+          populateCommunityOptions();
+          renderTableAndDetail();
+        });
+
+        citySelect.addEventListener("change", () => {
+          currentCity = citySelect.value;
+          currentCommunity = "all";
+          populateCommunityOptions();
+          renderTableAndDetail();
+        });
+
+        communitySelect.addEventListener("change", () => {
+          currentCommunity = communitySelect.value;
+          renderTableAndDetail();
+        });
+
+        // ==== RISK FILTER BUTTONS ===========================================
+        filterButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            filterButtons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentRiskFilter = btn.dataset.filter;
+            renderTableAndDetail();
+          });
+        });
+
+        // ==== NFC Sync simulation ============================================
+        const syncButton = document.getElementById("syncButton");
+        const syncStatus = document.getElementById("syncStatus");
+
+        syncButton.addEventListener("click", () => {
+          const now = new Date().toLocaleString("en-GB", { hour12: false });
+          syncStatus.textContent = `NFC sync completed for house H-IST-FAT-02 at ${now}`;
+        });
+
+        // ==== CSV DOWNLOAD ===================================================
+        document.getElementById("downloadCsv").addEventListener("click", () => {
+          const filtered = getFilteredHouses();
+
+          let csv =
+            "House ID,Country,City,Community,Status,Red Alerts (7d),Avg Usage (kWh),Last Visit,Risk Score\n";
+          filtered.forEach((h) => {
+            csv += `${h.id},${h.country},${h.city},${h.neighborhood},${
+              h.status
+            },${h.redAlerts},${h.avgUsage},${h.lastVisit},${getRiskScore(h)}\n`;
+          });
+
+          const blob = new Blob([csv], { type: "text/csv" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "enero_households_region_view.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+
+        // ==== INITIAL RENDER ================================================
+        renderTableAndDetail();
+      };
+    </script>
+  </body>
+</html>
